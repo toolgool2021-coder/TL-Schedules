@@ -576,7 +576,6 @@ function openTeacher(day, i) {
   $("teacherDialog").showModal();
 }
 
-/* Подключение интерфейса */
 
 $("days").addEventListener("click", e => {
   const b = e.target.closest("[data-day]");
@@ -755,7 +754,6 @@ $("printBtn").onclick = () => {
   window.print();
 };
 
-/* Состояние сети */
 
 function network() {
   $("network").textContent = navigator.onLine
@@ -772,7 +770,6 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-/* Запуск */
 
 applyAppearance();
 network();
