@@ -7,9 +7,9 @@
   <meta name="description" content="TL Schedules: расписание, звонки, преподаватели и личные заметки.">
   <title>TL Schedules · Твой учебный ритм</title>
 
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="data.js?v=5" defer></script>
-  <script src="script.js?v=7" defer></script>
+  <script src="script.js?v=8" defer></script>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./pwa-icon.svg" type="image/svg+xml"><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./tl-pwa-sw.js').catch(console.warn));</script><style id="tl-support-link-style">
 .tl-support-link{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid rgba(127,127,127,.28);border-color:color-mix(in srgb,currentColor 23%,transparent);border-radius:999px;background:rgba(127,127,127,.07);color:inherit!important;font:inherit;font-size:12px;font-weight:600;line-height:1.2;text-decoration:none!important;white-space:nowrap;opacity:.86;transition:transform .2s ease,opacity .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
 .tl-support-link:hover{opacity:1;transform:translateY(-1px);border-color:color-mix(in srgb,currentColor 42%,transparent);background:rgba(127,127,127,.11);box-shadow:0 5px 15px rgba(0,0,0,.10)}
@@ -108,6 +108,10 @@
             </div>
           </div>
 
+          <div class="daily-summary">
+            <div><span>Прогресс учебного дня</span><b id="dailyPercent">—</b></div>
+            <progress id="dailyProgress" max="1" value="0" aria-label="Доля завершённых уроков"></progress>
+          </div>
           <div class="next">
             <span>СЛЕДУЮЩИЙ ШАГ</span>
             <strong id="nextLesson">—</strong>
@@ -178,7 +182,7 @@
       </a>
       <a class="tl-support-link" href="https://support.toolgool.site/?product=tlschool">Поддержка</a>
       <span id="network"></span>
-      <span>TL Schedules / 07</span>
+      <span>TL Schedules / 08</span>
     </footer>
   </div>
 
