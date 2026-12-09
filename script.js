@@ -210,8 +210,9 @@ function applyAppearance() {
     low || motion.matches
   );
 
-  $("themeBtn").textContent =
-    theme === "light" ? "☾" : "☀";
+  $("themeBtn").innerHTML = theme === "light"
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15A8.5 8.5 0 0 1 9 3.5 8.5 8.5 0 1 0 20.5 15Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>';
 
   $("themeBtn").setAttribute(
     "aria-label",
@@ -223,7 +224,7 @@ function applyAppearance() {
   $("lowMotion").checked = low;
 
   document.querySelector('meta[name="theme-color"]').content =
-    theme === "light" ? "#eef3fa" : "#080d16";
+    theme === "light" ? "#eef1f6" : "#0a0e18";
 }
 
 /* Дни текущей недели */
@@ -344,7 +345,7 @@ function renderSchedule() {
             data-note="${day}:${i}"
             aria-label="Заметка: ${esc(subject)}"
           >
-            ${note ? "✎" : "+"}
+            ${note ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}
           </button>
 
           ${
@@ -476,6 +477,13 @@ function tick(force = false) {
 
   $("progress").style.width =
     `${Math.min(100, Math.max(0, fraction * 100))}%`;
+
+  const pct = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
+  const ring = $("ringProgress");
+  if (ring) ring.style.strokeDashoffset = String(100 - pct);
+  setText("ringPercent", pct + "%");
+  setText("ringCaption", s.kind === "lesson" ? "урок" : s.kind === "break" ? "перемена" : "этап");
+  setText("heroStage", s.kind === "lesson" ? "Урок " + (s.i + 1) + " / " + lessons.length : s.kind === "break" ? "Перерыв" : s.kind === "before" ? "Ожидание" : "Свободное время");
 
   const completed = ts.filter(
     t => now.seconds >= t.b * 60
@@ -792,7 +800,7 @@ if (launch) {
   else {
     setTimeout(() => {
       launch.classList.add("ready");
-      setTimeout(() => { launch.hidden = true; }, 450);
+      setTimeout(() => { launch.hidden = true; }, 430);
     }, 550);
   }
 }
@@ -830,7 +838,8 @@ const navLinks = [...document.querySelectorAll(".quick-nav a")];
 function updateNavigation() {
   const planner = $("planner").getBoundingClientRect();
   const header = document.querySelector(".topbar").getBoundingClientRect();
-  const active = planner.top <= header.bottom + 90 ? "#planner" : "#day-overview";
+  const threshold = matchMedia("(max-width: 900px)").matches ? header.bottom + 48 : 110;
+  const active = planner.top <= threshold ? "#planner" : "#day-overview";
   navLinks.forEach(link => {
     if (link.getAttribute("href") === active) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
