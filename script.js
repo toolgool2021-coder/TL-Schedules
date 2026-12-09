@@ -333,7 +333,7 @@ function renderSchedule() {
               ${hm(ts[i].a)} — ${hm(ts[i].b)} · ${room}
             </span>
 
-            ${live ? "<em>Сейчас идёт</em>" : ""}
+            ${live ? "<em>● Сейчас идёт</em>" : past ? "<em class=\"finished-label\">✓ Завершён</em>" : ""}
           </button>
 
           <button
@@ -486,6 +486,13 @@ function tick(force = false) {
 
   $("completed").textContent =
     `${completed} / ${lessons.length}`;
+
+  const dailyProgress = $("dailyProgress");
+  if (dailyProgress) {
+    dailyProgress.max = Math.max(1, lessons.length);
+    dailyProgress.value = completed;
+    $("dailyPercent").textContent = lessons.length ? Math.round(completed / lessons.length * 100) + "%" : "—";
+  }
 
   $("finish").textContent = ts.length
     ? hm(ts[ts.length - 1].b)
@@ -665,6 +672,8 @@ $("saveNote").onclick = () => {
   tick(true);
 
   if (saved) {
+    const button = Array.from(document.querySelectorAll("[data-note]")).find(b => { const [d,i] = b.dataset.note.split(":").map(Number); return `note_${d}_${i+1}` === noteId; });
+    if (button && !low && !motion.matches && button.animate) button.animate([{transform:"scale(.8)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"});
     toast(text ? "Заметка сохранена" : "Заметка удалена");
   }
 };
