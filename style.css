@@ -1157,3 +1157,22 @@ textarea {
 @keyframes state-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 .still .launch { display:none; }
 @media(prefers-reduced-motion:reduce),print { .launch { display:none!important; } }
+
+/* Daily progress and lesson timeline */
+.daily-summary { display:grid; gap:8px; }
+.daily-summary > div { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+.daily-summary b { color:var(--accent); font-variant-numeric:tabular-nums; }
+.daily-summary progress { width:100%; height:7px; appearance:none; border:0; border-radius:8px; overflow:hidden; background:var(--card); }
+.daily-summary progress::-webkit-progress-bar { background:var(--card); border-radius:8px; }
+.daily-summary progress::-webkit-progress-value { background:linear-gradient(90deg,var(--blue),var(--accent)); border-radius:8px; transition:width .45s ease; }
+.daily-summary progress::-moz-progress-bar { background:var(--accent); border-radius:8px; }
+.lesson .finished-label { color:var(--muted); }
+.lesson.live .subject em { display:inline-flex; align-items:center; padding:3px 8px; border-radius:20px; background:var(--panel); font-size:11px; }
+.lesson.past .lesson-number { opacity:.75; }
+.note-button { transition:transform .2s,background .2s,color .2s,border-color .2s; }
+.note-button.filled { background:var(--panel); box-shadow:inset 0 0 0 1px var(--accent); }
+.note-preview { border-top:0; border-left:2px solid var(--accent); background:var(--panel); border-radius:0 10px 10px 0; padding:10px 12px; font-size:12px; }
+.toast.show { animation:toast-in .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes toast-in { from { opacity:0; transform:translate(-50%,16px) scale(.94); } to { opacity:1; transform:translate(-50%,0) scale(1); } }
+@media(max-width:760px) { .daily-summary { grid-column:1/-1; } }
+@media print { .daily-summary { display:none; } }
