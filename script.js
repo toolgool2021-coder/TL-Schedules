@@ -223,7 +223,7 @@ function applyAppearance() {
   $("lowMotion").checked = low;
 
   document.querySelector('meta[name="theme-color"]').content =
-    theme === "light" ? "#f1f4fa" : "#0b101b";
+    theme === "light" ? "#eef3fa" : "#080d16";
 }
 
 /* Дни текущей недели */
@@ -336,7 +336,7 @@ function renderSchedule() {
               ${hm(ts[i].a)} — ${hm(ts[i].b)} · ${room}
             </span>
 
-            ${live ? "<em>● Сейчас идёт</em>" : past ? "<em class=\"finished-label\">✓ Завершён</em>" : ""}
+            ${live ? "<em>Сейчас идёт</em>" : past ? "<em class=\"finished-label\">✓ Завершён</em>" : ""}
           </button>
 
           <button
@@ -424,7 +424,7 @@ function tick(force = false) {
 
   const titles = {
     lesson: subject,
-    break: "Перемена. Выдохни.",
+    break: "Перемена. Время отдыха.",
     before: "Начнём с хорошего.",
     done: "На сегодня всё.",
     rest: "Сегодня без уроков.",
@@ -790,10 +790,10 @@ const launch = $("launch");
 if (launch) {
   if (low || motion.matches) launch.hidden = true;
   else {
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       launch.classList.add("ready");
-      setTimeout(() => { launch.hidden = true; }, 420);
-    });
+      setTimeout(() => { launch.hidden = true; }, 450);
+    }, 550);
   }
 }
 
@@ -802,3 +802,54 @@ setInterval(() => {
     tick();
   }
 }, 1000);
+
+
+/* Motion is decorative only: no data or schedule changes. */
+const heroSurface = document.querySelector(".hero");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+let lightFrame = 0;
+let lightX = 0, lightY = 0;
+heroSurface.addEventListener("pointermove", e => {
+  if (low || motion.matches || !finePointer.matches) return;
+  lightX = e.clientX; lightY = e.clientY;
+  if (lightFrame) return;
+  lightFrame = requestAnimationFrame(() => {
+    lightFrame = 0;
+    const bounds = heroSurface.getBoundingClientRect();
+    heroSurface.style.setProperty("--mx", ((lightX - bounds.left) / bounds.width * 100).toFixed(1) + "%");
+    heroSurface.style.setProperty("--my", ((lightY - bounds.top) / bounds.height * 100).toFixed(1) + "%");
+  });
+});
+heroSurface.addEventListener("pointerleave", () => {
+  if (lightFrame) cancelAnimationFrame(lightFrame);
+  lightFrame = 0;
+  heroSurface.style.removeProperty("--mx");
+  heroSurface.style.removeProperty("--my");
+});
+const navLinks = [...document.querySelectorAll(".quick-nav a")];
+function updateNavigation() {
+  const planner = $("planner").getBoundingClientRect();
+  const header = document.querySelector(".topbar").getBoundingClientRect();
+  const active = planner.top <= header.bottom + 90 ? "#planner" : "#day-overview";
+  navLinks.forEach(link => {
+    if (link.getAttribute("href") === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+let navigationFrame = 0;
+addEventListener("scroll", () => {
+  if (navigationFrame) return;
+  navigationFrame = requestAnimationFrame(() => {
+    navigationFrame = 0;
+    updateNavigation();
+  });
+}, {passive:true});
+addEventListener("resize", updateNavigation, {passive:true});
+updateNavigation();
+document.addEventListener("click", e => {
+  if (low || motion.matches) return;
+  const control = e.target.closest(".primary, .secondary, .icon, .durations button, .segmented button");
+  if (!control || !control.animate) return;
+  control.animate([{transform:"scale(.95)"},{transform:"scale(1.025)"},{transform:"scale(1)"}],
+    {duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+});
