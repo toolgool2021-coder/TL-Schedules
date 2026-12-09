@@ -3,21 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080d16">
+  <meta name="theme-color" content="#0a0e18">
   <meta name="description" content="TL School: расписание, звонки, преподаватели и личные заметки.">
   <title>TL School · Твой учебный ритм</title>
 
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=studio-13">
   <script src="data.js?v=5" defer></script>
-  <script src="script.js?v=11" defer></script>
-<link rel="manifest" href="./manifest.webmanifest?v=12"><link rel="apple-touch-icon" href="./pwa-icon.png"><link rel="icon" href="./pwa-icon.png" type="image/png"><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./tl-pwa-sw.js').catch(console.warn));</script><style id="tl-support-link-style">
-.tl-support-link{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid rgba(127,127,127,.28);border-color:color-mix(in srgb,currentColor 23%,transparent);border-radius:999px;background:rgba(127,127,127,.07);color:inherit!important;font:inherit;font-size:12px;font-weight:600;line-height:1.2;text-decoration:none!important;white-space:nowrap;opacity:.86;transition:transform .2s ease,opacity .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
-.tl-support-link:hover{opacity:1;transform:translateY(-1px);border-color:color-mix(in srgb,currentColor 42%,transparent);background:rgba(127,127,127,.11);box-shadow:0 5px 15px rgba(0,0,0,.10)}
-.tl-support-link:active{transform:scale(.985)}
-.tl-support-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-@media(max-width:700px){.tl-support-link{min-height:34px;padding:7px 10px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.tl-support-link{transition:none;animation:none;scroll-behavior:auto}}
-</style></head>
+  <script src="script.js?v=studio-13" defer></script>
+<link rel="manifest" href="./manifest.webmanifest?v=13"><link rel="apple-touch-icon" href="./pwa-icon.png"><link rel="icon" href="./pwa-icon.png" type="image/png"><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./tl-pwa-sw.js').catch(console.warn));</script></head>
 <body>
   <div class="launch" id="launch" aria-hidden="true">
     <div class="launch-inner">
@@ -42,14 +35,15 @@
         </span>
       </a>
 
+      <div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <nav class="quick-nav" aria-label="Разделы сайта">
         <a href="#day-overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Сегодня</a>
         <a href="#planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h3"/></svg>Расписание</a>
       </nav>
       <div class="top-actions">
         <span class="timezone">Бишкек · UTC+6</span>
-        <button class="icon" id="themeBtn" aria-label="Переключить тему">☀</button>
-        <button class="icon" id="settingsBtn" aria-label="Настройки">⚙</button>
+        <button class="icon" id="themeBtn" title="Переключить тему" aria-label="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+        <button class="icon" id="settingsBtn" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="9" cy="18" r="2" fill="var(--card)"/></svg></button>
       </div>
     </header>
 
@@ -71,7 +65,7 @@
       <section class="dashboard" aria-label="Сейчас и далее">
         <article class="hero">
           <div class="hero-art" aria-hidden="true">
-            <i></i><i></i><i></i><span>✦</span>
+            <div class="ring-orbit"></div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-base" cx="60" cy="60" r="50"/><circle id="ringProgress" class="ring-progress" cx="60" cy="60" r="50" pathLength="100"/></svg><div class="ring-readout"><b id="ringPercent">0%</b><small id="ringCaption">прогресс</small></div>
           </div>
 
           <div class="badge">
@@ -90,8 +84,8 @@
           </div>
 
           <div class="hero-bottom">
-            <span>Каждая минута на своём месте</span>
-            <span>↗</span>
+            <span>Текущий этап учебного дня</span>
+            <span id="heroStage">—</span>
           </div>
         </article>
 
@@ -158,7 +152,7 @@
           </div>
 
           <label class="search">
-            <span>⌕</span>
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
             <input
               id="search"
               type="search"
