@@ -66,6 +66,43 @@ let view = "day";
 let lastStamp = "";
 let noteId = "";
 let toastTimer;
+let scheduleFilter = "all";
+const savedTaskDone = read("tlSchoolDoneNotes", {});
+let taskDone = savedTaskDone && typeof savedTaskDone === "object" && !Array.isArray(savedTaskDone) ? savedTaskDone : {};
+function noteEntries() {
+  return week.flatMap((d, day) => d.lessons.flatMap((subject,i) => {
+    const key = "note_" + day + "_" + (i+1);
+    const text = notes[key];
+    return typeof text === "string" && text.trim() ? [{day,i,key,subject,text,done:taskDone[key] === text}] : [];
+  }));
+}
+function nextSchoolDay(day) {
+  for(let n=1;n<=7;n++){const d=(day+n)%7;if(week[d].lessons.length)return {day:d,offset:n};}
+  return null;
+}
+function updateTools() {
+  const n = nextSchoolDay(localNow().day);
+  setText("nextDayLabel",n ? week[n.day].name + " · " + week[n.day].lessons.length + " ур." : "Нет занятий");
+  $("nextDayBtn").disabled=!n;
+  setText("bellLabel",duration+" мин · время Бишкека");
+  const entries=noteEntries();
+  setText("taskLabel",entries.filter(x=>!x.done).length+" осталось · "+entries.length+" всего");
+}
+function renderTasks(){
+  const entries=noteEntries().sort((a,b)=>Number(a.done)-Number(b.done)||a.day-b.day||a.i-b.i);
+  const done=entries.filter(x=>x.done).length;
+  setText("taskProgressText",done+" из "+entries.length+" выполнено");
+  $("taskProgress").max=Math.max(1,entries.length);$("taskProgress").value=done;
+  $("taskList").innerHTML=entries.length?entries.map(x=>`<article class="task-row ${x.done?"task-done":""}"><label class="task-check"><input type="checkbox" data-task="${x.key}" ${x.done?"checked":""} aria-label="Отметить: ${esc(x.subject)}"><span class="task-tick" aria-hidden="true">✓</span></label><button class="task-body" data-edit-task="${x.day}:${x.i}"><strong>${esc(x.subject)}</strong><small>${esc(week[x.day].name)} · урок ${x.i+1}</small><span>${esc(x.text)}</span></button></article>`).join(""):'<div class="empty"><h3>Пока нет заданий</h3><p>Добавь заметку к любому уроку в расписании.</p></div>';
+}
+function renderBells(){
+  const now=localNow();
+  const count=Math.max(0,...week.map(d=>d.lessons.length));
+  const ts=times(count);
+  setText("bellCaption",duration+" минут · все возможные уроки недели. Время Кыргызстана.");
+  $("bellList").innerHTML=ts.map((t,i)=>`<div class="bell-row" style="--i:${i}"><b>${i+1}</b><strong>${hm(t.a)} — ${hm(t.b)}</strong><small>${t.b-t.a} мин</small></div>${ts[i+1]?`<div class="bell-break">Перемена · ${ts[i+1].a-t.b} мин</div>`:""}`).join("")||'<div class="empty">Нет уроков</div>';
+}
+
 
 function persist(key, value) {
   try {
@@ -281,6 +318,7 @@ function renderSchedule() {
     view === "week"
   );
 
+  let visibleCount = 0;
   $("schedule").innerHTML = list.map(day => {
     const lessons = week[day].lessons;
     const ts = times(lessons.length);
@@ -313,6 +351,9 @@ function renderSchedule() {
         day === now.day &&
         now.seconds >= ts[i].b * 60;
 
+      if(scheduleFilter === "notes" && !note.trim()) return "";
+      if(scheduleFilter === "remaining" && (past || (view === "week" && day < now.day) || (view === "day" && day < now.day))) return "";
+      visibleCount++;
       const room = t.cabinet && t.cabinet !== "-"
         ? "Каб. " + esc(t.cabinet)
         : "Кабинет не указан";
@@ -350,7 +391,7 @@ function renderSchedule() {
 
           ${
             note
-              ? `<p class="note-preview">${esc(note)}</p>`
+              ? `<p class="note-preview ${taskDone[key] === note ? "note-complete" : ""}">${taskDone[key] === note ? "✓ " : ""}${esc(note)}</p>`
               : ""
           }
         </article>
@@ -360,11 +401,11 @@ function renderSchedule() {
     const empty = `
       <div class="empty">
         <span>${query ? "⌕" : "☁"}</span>
-        <h3>${query ? "Ничего не найдено" : "День для себя"}</h3>
+        <h3>${query || scheduleFilter !== "all" ? "Нет подходящих уроков" : "День для себя"}</h3>
         <p>
           ${
-            query
-              ? "Попробуй другой запрос."
+            query || scheduleFilter !== "all"
+              ? "Измени поиск или фильтр."
               : "На этот день занятий нет."
           }
         </p>
@@ -389,6 +430,9 @@ function renderSchedule() {
     `;
   }).join("");
 
+  setText("resultCount",visibleCount + " ур.");
+  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===scheduleFilter)));
+  updateTools();
   $("durationHint").textContent = duration === 45
     ? "Обычные звонки · большая перемена после 3-го урока"
     : "Сокращённые звонки · перемены по 5 минут";
@@ -650,7 +694,8 @@ document.querySelectorAll("[data-view]").forEach(b => {
 
 $("todayBtn").onclick = () => {
   selected = localNow().day;
-
+  scheduleFilter = "all";
+  $("search").value = "";
   setView("day");
   renderTabs();
 
@@ -664,6 +709,9 @@ $("search").addEventListener("input", renderSchedule);
 $("saveNote").onclick = () => {
   const text = $("noteText").value.trim();
 
+  if(notes[noteId] !== text && Object.prototype.hasOwnProperty.call(taskDone,noteId)){
+    delete taskDone[noteId];persist("tlSchoolDoneNotes",taskDone);
+  }
   if (text) {
     notes[noteId] = text;
   } else {
@@ -674,6 +722,7 @@ $("saveNote").onclick = () => {
 
   $("noteDialog").close();
   tick(true);
+  if($("tasksDialog").open)renderTasks();
 
   if (saved) {
     const button = Array.from(document.querySelectorAll("[data-note]")).find(b => { const [d,i] = b.dataset.note.split(":").map(Number); return `note_${d}_${i+1}` === noteId; });
@@ -768,16 +817,15 @@ $("exportBtn").onclick = () => {
 $("printBtn").onclick = () => {
   $("settingsDialog").close();
   $("search").value = "";
-
+  scheduleFilter = "all";
   setView("week");
   window.print();
 };
 
 
 function network() {
-  $("network").textContent = navigator.onLine
-    ? "Сеть доступна"
-    : "Нет сети · открытая страница работает";
+  $("network").textContent = navigator.onLine ? "Сеть доступна" : "Офлайн · локальные данные";
+  document.documentElement.classList.toggle("is-offline",!navigator.onLine);
 }
 
 addEventListener("online", network);
@@ -790,6 +838,31 @@ document.addEventListener("visibilitychange", () => {
 });
 
 
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{
+  scheduleFilter=b.dataset.filter;renderSchedule();
+}));
+$("nextDayBtn").onclick=()=>{
+  const next=nextSchoolDay(localNow().day);if(!next)return;
+  selected=next.day;scheduleFilter="all";$("search").value="";setView("day");renderTabs();
+  $("planner").scrollIntoView({behavior:low||motion.matches?"instant":"smooth"});
+};
+function openTasks(){renderTasks();$("tasksDialog").showModal();}
+$("notesBtn").onclick=openTasks;
+$("allNotesBtn").onclick=openTasks;
+$("bellBtn").onclick=()=>{renderBells();$("bellDialog").showModal();};
+$("taskList").addEventListener("change",e=>{
+  const key=e.target.dataset.task;if(!key||typeof notes[key]!=="string")return;
+  if(e.target.checked)taskDone[key]=notes[key];else delete taskDone[key];
+  const saved=persist("tlSchoolDoneNotes",taskDone);
+  renderTasks();renderSchedule();
+  const control=[...$("taskList").querySelectorAll("[data-task]")].find(x=>x.dataset.task===key);
+  if(control)control.focus({preventScroll:true});
+  if(saved)toast(e.target.checked?"Задание выполнено":"Задание возвращено");
+});
+$("taskList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-edit-task]");if(!b)return;
+  const [d,i]=b.dataset.editTask.split(":").map(Number);openNote(d,i);
+});
 applyAppearance();
 network();
 tick(true);
@@ -861,4 +934,14 @@ document.addEventListener("click", e => {
   if (!control || !control.animate) return;
   control.animate([{transform:"scale(.95)"},{transform:"scale(1.025)"},{transform:"scale(1)"}],
     {duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+});
+
+/* Short, non-blocking touch feedback; no continuous repaint loops. */
+document.addEventListener("pointerdown",e=>{
+ if(low||motion.matches)return;
+ const b=e.target.closest(".tool-tile,.primary,.day,.schedule-filters button");
+ if(!b||b.disabled)return;
+ const r=b.getBoundingClientRect();const ripple=document.createElement("span");
+ ripple.className="tap-wave";ripple.style.left=(e.clientX-r.left)+"px";ripple.style.top=(e.clientY-r.top)+"px";b.append(ripple);
+ ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});setTimeout(()=>ripple.remove(),700);
 });
