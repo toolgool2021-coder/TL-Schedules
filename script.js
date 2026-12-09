@@ -443,6 +443,12 @@ function tick(force = false) {
     empty: "РАСПИСАНИЕ ПУСТО"
   };
 
+  const hero = document.querySelector(".hero");
+  if (hero.dataset.state !== s.kind || $("heroTitle").textContent !== titles[s.kind]) {
+    hero.dataset.state = s.kind;
+    hero.classList.remove("state-change");
+    requestAnimationFrame(() => hero.classList.add("state-change"));
+  }
   $("heroTitle").textContent = titles[s.kind];
   $("status").textContent = tags[s.kind];
 
@@ -774,6 +780,17 @@ document.addEventListener("visibilitychange", () => {
 applyAppearance();
 network();
 tick(true);
+
+const launch = $("launch");
+if (launch) {
+  if (low || motion.matches) launch.hidden = true;
+  else {
+    requestAnimationFrame(() => {
+      launch.classList.add("ready");
+      setTimeout(() => { launch.hidden = true; }, 420);
+    });
+  }
+}
 
 setInterval(() => {
   if (!document.hidden) {
