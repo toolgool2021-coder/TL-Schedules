@@ -1,14 +1,14 @@
 :root {
   color-scheme: dark;
-  --bg: #0b101b;
-  --panel: #131b29;
-  --card: #182233;
+  --bg: #0a0d12;
+  --panel: #121820;
+  --card: #1a222c;
   --text: #eff4ff;
   --muted: #99a8c0;
   --line: #ffffff12;
-  --accent: #b9f582;
+  --accent: #c5f58a;
   --accent-ink: #17250e;
-  --blue: #9ab8ff;
+  --blue: #a9c8ff;
   --shadow: 0 20px 65px #0003;
 }
 
@@ -77,7 +77,7 @@ h1, h2, h3, p { margin: 0; }
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
   background-image: radial-gradient(var(--line) 1px, transparent 1px);
   background-size: 26px 26px;
 }
@@ -114,7 +114,9 @@ h1, h2, h3, p { margin: 0; }
 /* Шапка */
 
 .shell {
-  max-width: 1120px;
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
   margin: auto;
   padding: 28px 32px;
 }
@@ -136,8 +138,11 @@ footer,
 }
 
 .topbar {
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
 }
 
 .brand {
@@ -208,7 +213,7 @@ footer,
 }
 
 h1 {
-  font-size: clamp(28px, 4.7vw, 46px);
+  font-size: clamp(32px, 5vw, 60px);
   letter-spacing: -1.8px;
   font-weight: 750;
   line-height: 1.2;
@@ -269,7 +274,8 @@ h1 {
   position: relative;
   padding: 30px;
   overflow: hidden;
-  background: linear-gradient(120deg, var(--panel), var(--card));
+  background: radial-gradient(ellipse at 95% 15%, #a4d96b25, transparent 55%), linear-gradient(135deg, var(--panel), var(--card));
+  min-height: 340px;
   isolation: isolate;
 }
 
@@ -280,7 +286,7 @@ h1 {
   background: linear-gradient(
     105deg,
     transparent 30%,
-    #ffffff03 48%,
+    #ffffff13 48%,
     transparent 65%
   );
   transform: translateX(-100%);
@@ -292,7 +298,7 @@ h1 {
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.6px;
   color: var(--accent);
@@ -333,7 +339,7 @@ h1 {
 }
 
 .progress-track {
-  height: 4px;
+  height: 8px;
   background: var(--line);
   border-radius: 8px;
   overflow: hidden;
@@ -358,13 +364,13 @@ h1 {
 
 .hero-art {
   position: absolute;
-  width: 220px;
-  height: 220px;
-  right: -95px;
-  top: 38px;
+  width: 310px;
+  height: 310px;
+  right: -65px;
+  top: -30px;
   z-index: -1;
-  opacity: .2;
-  animation: rotate 60s linear infinite;
+  opacity: .42;
+  animation: rotate 38s linear infinite;
 }
 
 .hero-art i {
@@ -658,9 +664,9 @@ h1 {
   padding: 14px;
   margin-bottom: 9px;
   position: relative;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color .25s, box-shadow .25s, transform .25s;
   animation: rise .4s both;
-  animation-delay: calc(var(--i) * 40ms);
+  animation-delay: calc(min(var(--i, 0), 10) * 45ms);
 }
 
 .lesson:hover {
@@ -694,7 +700,7 @@ h1 {
 
 .subject span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -709,7 +715,8 @@ h1 {
 
 .lesson.live {
   border-color: var(--accent);
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--accent), 0 0 24px #a4d96b12;
+  background: linear-gradient(100deg, #a4d96b14, var(--card) 70%);
 }
 
 .lesson.live .lesson-number { color: var(--accent); }
@@ -763,7 +770,7 @@ h1 {
 }
 
 .week-grid .lesson { padding: 12px; gap: 9px; }
-.week-grid .subject strong { font-size: 12px; }
+.week-grid .subject strong { font-size: 14px; }
 
 .empty {
   text-align: center;
@@ -913,6 +920,40 @@ textarea {
 .skip:focus { top: 10px; }
 .noscript { padding: 20px; text-align: center; }
 
+/* Motion system */
+@media screen {
+  .topbar { animation: enter .55s cubic-bezier(.2,.8,.2,1) both; }
+  .intro { animation: enter .65s .06s cubic-bezier(.2,.8,.2,1) both; }
+  .hero { animation: enter .7s .12s cubic-bezier(.2,.8,.2,1) both; }
+  .overview { animation: enter .7s .19s cubic-bezier(.2,.8,.2,1) both; }
+  .planner { animation: enter .75s .25s cubic-bezier(.2,.8,.2,1) both; }
+  .hero-art i:nth-child(2) { border-style: dashed; animation: orbit 16s linear infinite reverse; }
+  .hero-art i:nth-child(3) { border-width: 2px; border-color: transparent var(--accent) transparent var(--blue); animation: orbit 12s linear infinite; }
+  .hero-art span { text-shadow: 0 0 24px var(--accent); }
+  .metrics > div { padding: 12px; background: var(--card); border-radius: 16px; min-width: 0; }
+  .metrics strong { font-variant-numeric: tabular-nums; }
+  .primary { position: relative; overflow: hidden; min-height: 44px; }
+  .primary::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg,transparent 20%,#fff5 50%,transparent 80%); transform: translateX(-120%); }
+  .primary:hover::after { animation: sweep .65s ease-out; }
+  .primary:hover { box-shadow: 0 8px 28px #a4d96b30; }
+  .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #a9c8ff20; }
+  .day.active { animation: select-day .35s cubic-bezier(.2,.8,.2,1); }
+  .lesson-number { background: var(--panel); border-radius: 12px; padding: 8px 0; }
+  .lesson.live .lesson-number { background: var(--accent); color: var(--accent-ink); }
+  .note-button { min-height: 40px; }
+  dialog[open] { animation: dialog-in .32s cubic-bezier(.2,.8,.2,1); }
+  dialog[open]::backdrop { animation: fade-in .25s both; }
+  @media (hover:hover) and (pointer:fine) { .lesson:hover { transform: translateX(3px); } }
+  @media(max-width: 760px) { .hero { min-height: 0; } .overview { grid-template-columns: minmax(0,1fr); } .overview .metrics { grid-column: 1/-1; } .durations { flex-wrap: wrap; } .hero-art { opacity:.22; } }
+  @media(max-width: 420px) { .topbar { padding: 10px; gap: 8px; } .brand small { letter-spacing: .8px; } .top-actions { gap: 5px; } .icon { width: 40px; height: 40px; } .hero-art { right: -160px; } }
+}
+@keyframes enter { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes orbit { to { transform:rotate(360deg); } }
+@keyframes sweep { to { transform:translateX(120%); } }
+@keyframes select-day { 0% { transform:scale(.94); } 65% { transform:scale(1.035); } 100% { transform:none; } }
+@keyframes dialog-in { from { opacity:0; transform:translateY(20px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+
 /* Движение */
 
 @keyframes drift {
@@ -986,7 +1027,9 @@ textarea {
 @media (max-width: 420px) {
   .shell { padding: 16px 12px; }
   .intro { padding: 29px 0 23px; }
-  .intro > .clock-box { display: none; }
+  .intro { flex-wrap: wrap; }
+  .intro > .clock-box { text-align: left; }
+  .clock-box time { font-size: 18px; }
   .brand { font-size: 19px; gap: 10px; }
   .planner { padding: 17px 12px; }
   .hero { padding: 23px 18px; }
