@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "lang": "ru",
-  "background_color": "#080d16",
-  "theme_color": "#080d16",
+  "background_color": "#0a0e18",
+  "theme_color": "#0a0e18",
   "icons": [
     {
       "src": "pwa-icon.png",
