@@ -7,9 +7,9 @@
   <meta name="description" content="TL School: расписание, звонки, преподаватели и личные заметки.">
   <title>TL School · Твой учебный ритм</title>
 
-  <link rel="stylesheet" href="style.css?v=studio-13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script src="data.js?v=5" defer></script>
-  <script src="script.js?v=studio-13" defer></script>
+  <script src="script.js?v=14" defer></script>
 <link rel="manifest" href="./manifest.webmanifest?v=13"><link rel="apple-touch-icon" href="./pwa-icon.png"><link rel="icon" href="./pwa-icon.png" type="image/png"><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./tl-pwa-sw.js').catch(console.warn));</script></head>
 <body>
   <div class="launch" id="launch" aria-hidden="true">
@@ -115,10 +115,10 @@
             <strong id="nextLesson">—</strong>
           </div>
 
-          <div class="notes-stat">
+          <button class="notes-stat notes-link" id="notesBtn" aria-label="Открыть все заметки">
             <span>Твои заметки</span>
             <b id="noteCount">0</b>
-          </div>
+          </button>
 
           <button class="primary wide" id="todayBtn">
             Открыть сегодняшний день <span>↗</span>
@@ -126,7 +126,12 @@
         </aside>
       </section>
 
-      <section class="planner" id="planner">
+      <section class="day-tools" aria-label="Быстрые действия">
+  <button class="tool-tile" id="nextDayBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m6 6h6m-3-3 3 3-3 3"/></svg></span><span><strong>Следующий учебный день</strong><small id="nextDayLabel">—</small></span><span class="tool-arrow">↗</span></button>
+  <button class="tool-tile" id="bellBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8m7 11h-2"/></svg></span><span><strong>Расписание звонков</strong><small id="bellLabel">—</small></span><span class="tool-arrow">↗</span></button>
+  <button class="tool-tile" id="allNotesBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h3"/></svg></span><span><strong>Мои задания</strong><small id="taskLabel">—</small></span><span class="tool-arrow">↗</span></button>
+</section>
+<section class="planner" id="planner">
         <div class="section-heading">
           <div>
             <div class="eyebrow">УЧЕБНЫЙ ПЛАН</div>
@@ -170,7 +175,8 @@
           <span>Нажми на предмет, чтобы узнать больше</span>
         </div>
 
-        <div id="schedule"></div>
+        <div class="filter-bar"><div class="schedule-filters" aria-label="Фильтр занятий"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="remaining" aria-pressed="false">Не завершены</button><button data-filter="notes" aria-pressed="false">С заметками</button></div><span id="resultCount" aria-live="polite"></span></div>
+<div id="schedule"></div>
       </section>
     </main>
 
@@ -260,11 +266,21 @@
     <p class="hint">
       Время всегда указано по Кыргызстану.
       Заметки и настройки хранятся только в этом браузере.
-      Для повторного открытия сайта требуется интернет.
+      После успешного сохранения приложения браузером расписание доступно офлайн. Сохранённые данные могут быть очищены браузером.
     </p>
   </dialog>
 
-  <div class="toast" id="toast" role="status"></div>
+  <dialog id="tasksDialog" aria-labelledby="tasksTitle">
+  <div class="dialog-head"><span class="eyebrow">ЛИЧНЫЙ ПЛАН</span><button class="icon" data-close aria-label="Закрыть">×</button></div>
+  <h2 id="tasksTitle">Мои задания</h2><p>Все заметки по предметам. Отмечай выполненное, не удаляя текст.</p>
+  <div class="task-meter"><span id="taskProgressText"></span><progress id="taskProgress" max="1" value="0" aria-label="Выполненные задания"></progress></div>
+  <div id="taskList"></div>
+</dialog>
+<dialog id="bellDialog" aria-labelledby="bellTitle">
+  <div class="dialog-head"><span class="eyebrow">УЧЕБНЫЙ РИТМ</span><button class="icon" data-close aria-label="Закрыть">×</button></div>
+  <h2 id="bellTitle">Расписание звонков</h2><p id="bellCaption"></p><div id="bellList"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
 
   <noscript>
     <p class="noscript">Включи JavaScript в браузере, чтобы увидеть расписание.</p>
