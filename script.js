@@ -1,6 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
+const setText = (id, value) => { const el = $(id); const next = String(value ?? ""); if (el.textContent !== next) el.textContent = next; };
 
 const {
   appConfig: config,
@@ -48,6 +49,18 @@ let low = Boolean(read("tlLow", false));
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
+const bishkekFormatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Bishkek",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+const dateFormatter = new Intl.DateTimeFormat("ru-RU", {weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+
 let selected = localNow().day;
 let view = "day";
 let lastStamp = "";
@@ -70,17 +83,7 @@ function persist(key, value) {
 
 function localNow(date = new Date()) {
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Bishkek",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23"
-    })
-      .formatToParts(date)
+    bishkekFormatter.formatToParts(date)
       .map(x => [x.type, x.value])
   );
 
@@ -410,20 +413,14 @@ function tick(force = false) {
     ? ""
     : week[s.day].lessons[s.i];
 
-  $("greeting").textContent =
-    now.hour < 5 ? "Доброй ночи." :
+  setText("greeting", now.hour < 5 ? "Доброй ночи." :
     now.hour < 12 ? "Доброе утро." :
     now.hour < 18 ? "Добрый день." :
-    "Добрый вечер.";
+    "Добрый вечер.");
 
-  $("date").textContent = new Intl.DateTimeFormat("ru-RU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC"
-  }).format(now.date);
+  setText("date", dateFormatter.format(now.date));
 
-  $("liveClock").textContent = clock(now.seconds);
+  setText("liveClock", clock(now.seconds));
 
   const titles = {
     lesson: subject,
@@ -449,18 +446,18 @@ function tick(force = false) {
     hero.classList.remove("state-change");
     requestAnimationFrame(() => hero.classList.add("state-change"));
   }
-  $("heroTitle").textContent = titles[s.kind];
-  $("status").textContent = tags[s.kind];
+  setText("heroTitle", titles[s.kind]);
+  setText("status", tags[s.kind]);
 
-  $("timer").textContent = s.target === undefined
+  setText("timer", s.target === undefined
     ? "—"
-    : clock(s.target - now.seconds);
+    : clock(s.target - now.seconds));
 
-  $("timerLabel").textContent = s.kind === "lesson"
+  setText("timerLabel", s.kind === "lesson"
     ? "до конца урока"
-    : "до следующего занятия";
+    : "до следующего занятия");
 
-  $("heroSub").textContent = s.kind === "lesson"
+  setText("heroSub", s.kind === "lesson"
     ? `Урок ${s.i + 1} из ${lessons.length} · кабинет ${
         teachers[subject]?.cabinet || "не указан"
       }`
@@ -470,7 +467,7 @@ function tick(force = false) {
             ? week[s.day].name + " · "
             : "Далее: "
         }${subject} · ${hm(times(s.i + 1)[s.i].a)}`
-      : "Добавь занятия в data.js";
+      : "Добавь занятия в data.js");
 
   const fraction =
     s.kind === "lesson" || s.kind === "break"
@@ -484,27 +481,26 @@ function tick(force = false) {
     t => now.seconds >= t.b * 60
   ).length;
 
-  $("completed").textContent =
-    `${completed} / ${lessons.length}`;
+  setText("completed", `${completed} / ${lessons.length}`);
 
   const dailyProgress = $("dailyProgress");
   if (dailyProgress) {
-    dailyProgress.max = Math.max(1, lessons.length);
-    dailyProgress.value = completed;
-    $("dailyPercent").textContent = lessons.length ? Math.round(completed / lessons.length * 100) + "%" : "—";
+    if (dailyProgress.max !== Math.max(1, lessons.length)) dailyProgress.max = Math.max(1, lessons.length);
+    if (dailyProgress.value !== completed) dailyProgress.value = completed;
+    setText("dailyPercent", lessons.length ? Math.round(completed / lessons.length * 100) + "%" : "—");
   }
 
-  $("finish").textContent = ts.length
+  setText("finish", ts.length
     ? hm(ts[ts.length - 1].b)
-    : "Выходной";
+    : "Выходной");
 
-  $("noteCount").textContent = Object.values(notes).filter(
+  setText("noteCount", Object.values(notes).filter(
     v => typeof v === "string" && v.trim()
-  ).length;
+  ).length);
 
-  $("nextLesson").textContent = s.kind === "lesson"
+  setText("nextLesson", s.kind === "lesson"
     ? lessons[s.i + 1] || "После урока свободен"
-    : subject || "Нет занятий";
+    : subject || "Нет занятий");
 
   const stamp =
     `${now.key}|${s.kind}|${s.i}|${duration}`;
