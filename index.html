@@ -1,290 +1,508 @@
 <!doctype html>
 <html lang="ru" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0a0e18">
-  <meta name="description" content="TL School: расписание, звонки, преподаватели и личные заметки.">
-  <title>TL School · Твой учебный ритм</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080a14" />
+    <meta
+      name="description"
+      content="TL School: расписание, звонки, преподаватели и личные заметки."
+    />
+    <title>TL School · Твой учебный ритм</title>
 
-  <link rel="stylesheet" href="style.css?v=14">
-  <script src="data.js?v=5" defer></script>
-  <script src="script.js?v=14" defer></script>
-<link rel="manifest" href="./manifest.webmanifest?v=13"><link rel="apple-touch-icon" href="./pwa-icon.png"><link rel="icon" href="./pwa-icon.png" type="image/png"><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./tl-pwa-sw.js').catch(console.warn));</script>  <meta name="robots" content="noindex, nofollow">
-</head>
-<body>
-  <div class="launch" id="launch" aria-hidden="true">
-    <div class="launch-inner">
-      <div class="launch-mark"><img src="./pwa-icon.png" alt="" width="64" height="64"></div>
-      <div class="launch-name">TL School</div>
-      <div class="launch-caption">ТВОЙ УЧЕБНЫЙ РИТМ</div>
-    </div>
-  </div>
-  <a class="skip" href="#planner">К расписанию</a>
-
-  <div class="ambient" aria-hidden="true">
-    <i></i><i></i><i></i>
-  </div>
-
-  <div class="shell">
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem("tlTheme")) === "light")
+          document.documentElement.dataset.theme = "light";
+        if (
+          JSON.parse(localStorage.getItem("tlLow")) ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          document.documentElement.classList.add("still");
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href="fonts/manrope-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="student.webp" as="image" />
+    <link rel="stylesheet" href="style.css?v=15" />
+    <script src="data.js?v=5" defer></script>
+    <script src="script.js?v=15" defer></script>
+    <link rel="manifest" href="./manifest.webmanifest?v=15" />
+    <link rel="apple-touch-icon" href="./pwa-icon.png" />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <script>
+      if ("serviceWorker" in navigator)
+        window.addEventListener("load", () =>
+          navigator.serviceWorker
+            .register("./tl-pwa-sw.js")
+            .catch(console.warn),
+        );
+    </script>
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body>
+    <a class="skip" href="#planner">К расписанию</a>
+    <div class="ambient" aria-hidden="true"></div>
     <header class="topbar">
-      <a class="brand" href="#">
-        <img class="logo" src="./pwa-icon.png" alt="" width="46" height="46">
-        <span>
-          TL School
-          <small>ТВОЙ УЧЕБНЫЙ РИТМ</small>
-        </span>
-      </a>
-
-      <div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <nav class="quick-nav" aria-label="Разделы сайта">
-        <a href="#day-overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Сегодня</a>
-        <a href="#planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h3"/></svg>Расписание</a>
-      </nav>
-      <div class="top-actions">
-        <span class="timezone">Бишкек · UTC+6</span>
-        <button class="icon" id="themeBtn" title="Переключить тему" aria-label="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-        <button class="icon" id="settingsBtn" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="9" cy="18" r="2" fill="var(--card)"/></svg></button>
+      <div class="shell header-inner">
+        <a class="brand" href="#day-overview"
+          ><img src="mark.svg" width="42" height="42" alt="" />TL School</a
+        >
+        <nav class="quick-nav" aria-label="Разделы">
+          <a href="#day-overview"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="2" />
+              <rect x="14" y="3" width="7" height="7" rx="2" />
+              <rect x="3" y="14" width="7" height="7" rx="2" />
+              <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+            >Сегодня</a
+          >
+          <a href="#planner"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="4" />
+              <path d="M8 3v4m8-4v4M3 11h18m-13 4h2m4 0h2" /></svg
+            >Расписание</a
+          >
+          <button id="bellBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8m8 11q-2 2-4 0"
+              /></svg
+            >Звонки
+          </button>
+          <button id="allNotesBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="18" rx="4" />
+              <rect
+                x="9"
+                y="2"
+                width="6"
+                height="4"
+                rx="1.5"
+                fill="var(--card)"
+              />
+              <path d="m8 13 3 3 5-6" /></svg
+            >Задания<b id="noteCount" hidden></b>
+          </button>
+        </nav>
+        <div class="top-actions">
+          <button
+            class="icon"
+            id="themeBtn"
+            title="Переключить тему"
+            aria-label="Переключить тему"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg>
+          </button>
+          <button
+            class="icon"
+            id="settingsBtn"
+            title="Настройки"
+            aria-label="Настройки"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 4 10 2h4l1 2 2 1 2-.2 2.3 3.7-1.4 2v3l1.4 2-2.3 3.7-2-.2-2 1-1 2h-4l-1-2-2-1-2 .2-2.3-3.7 1.4-2v-3l-1.4-2L5 4.8 7 5Z"
+              />
+              <circle cx="12" cy="12" r="3.4" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
-
-    <main>
-      <div class="intro" id="day-overview">
-        <div>
-          <div class="eyebrow">ТВОЙ УЧЕБНЫЙ ДЕНЬ</div>
-          <h1 id="greeting">Твой день.</h1>
-          <p id="date"></p>
+    <div class="shell">
+      <main>
+        <div class="intro" id="day-overview">
+          <div>
+            <h1>
+              <span id="greeting">Твой день</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="M9 3Q10 12 18 13 10 14 9 23 8 14 0 13 8 12 9 3M19 0Q20 5 24 6 20 7 19 12 18 7 14 6 18 5 19 0Z"
+                />
+              </svg>
+            </h1>
+            <p id="date"></p>
+          </div>
+          <div class="clock-box">
+            <div>
+              <span class="pulse"></span><time id="liveClock">00:00:00</time>
+            </div>
+            <small>Бишкек · UTC+6</small>
+          </div>
         </div>
+        <section class="dashboard" aria-label="Сейчас и далее">
+          <article class="hero">
+            <div class="space" aria-hidden="true">
+              <div class="dust"></div>
+              <i class="meteor"></i><i class="meteor"></i>
+              <div class="planet"></div>
+              <div class="orbit"><i></i></div>
+              <div class="orbit reverse"><i></i></div>
+              <div class="horizon"></div>
+              <div class="pilot">
+                <img
+                  src="student.webp"
+                  width="780"
+                  height="780"
+                  alt=""
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+            <button
+              id="expand"
+              class="icon"
+              title="Открыть табло"
+              aria-label="Открыть табло"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+              </svg>
+            </button>
+            <div class="hero-content">
+              <div class="badge">
+                <span class="pulse"></span><span id="status">Сегодня</span>
+              </div>
+              <h2 id="heroTitle">Загружаем день…</h2>
+              <p id="heroSub"></p>
+              <div class="timer-block">
+                <div class="timer" id="timer">00:00:00</div>
+                <div class="timer-label" id="timerLabel"></div>
+              </div>
+              <div id="lessonNext" hidden></div>
+              <div class="progress-track" id="stageProgress" hidden>
+                <div id="progress"></div>
+              </div>
+            </div>
+          </article>
+          <aside class="overview">
+            <div class="overview-top">
+              <h2 id="summaryTitle">Прогресс дня</h2>
+              <button class="text-link" id="notesBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="18" rx="4" />
+                  <rect
+                    x="9"
+                    y="2"
+                    width="6"
+                    height="4"
+                    rx="1.5"
+                    fill="var(--card)"
+                  />
+                  <path d="m8 13 3 3 5-6" /></svg
+                ><span id="taskLabel">Задания</span>
+              </button>
+            </div>
+            <div class="summary">
+              <div class="ring" aria-hidden="true">
+                <svg viewBox="0 0 120 120">
+                  <defs>
+                    <linearGradient id="fill" x1="0" y1="0" x2="1" y2="1">
+                      <stop stop-color="#75dfed" />
+                      <stop offset=".5" stop-color="#8593ff" />
+                      <stop offset="1" stop-color="#c39aff" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-base" cx="60" cy="60" r="50" />
+                  <circle
+                    id="ringProgress"
+                    class="ring-progress"
+                    cx="60"
+                    cy="60"
+                    r="50"
+                    pathLength="100"
+                  /></svg
+                ><b id="ringPercent">0%</b>
+              </div>
+              <div class="metrics">
+                <strong id="completed"></strong>
+                <span>уроков завершено</span>
+                <div>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 6v6l4 2" /></svg
+                  ><span id="finish"></span>
+                </div>
+              </div>
+            </div>
+            <button class="wide" id="nextDayBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="4" />
+                <path d="M8 3v4m8-4v4M3 11h18m-13 4h2m4 0h2" /></svg
+              ><span id="nextDayLabel">Следующий день</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12h17m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          </aside>
+        </section>
+        <section class="planner" id="planner">
+          <div class="section-heading">
+            <h2>Расписание</h2>
+            <div class="segmented">
+              <button class="active" data-view="day" aria-pressed="true">
+                День
+              </button>
+              <button data-view="week" aria-pressed="false">Неделя</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="week-picker">
+              <button
+                class="icon"
+                id="previousWeek"
+                aria-label="Предыдущая неделя"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m15 5-7 7 7 7" />
+                </svg>
+              </button>
+              <strong id="weekRange"></strong>
+              <button
+                class="icon"
+                id="followingWeek"
+                aria-label="Следующая неделя"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 5 7 7-7 7" />
+                </svg>
+              </button>
+              <button id="todayBtn" class="text-link">Сегодня</button>
+            </div>
+            <div class="tools">
+              <label class="search"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="m15.5 15.5 5 5" /></svg
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Найти предмет…"
+                  aria-label="Поиск по предмету, кабинету и заметкам"
+              /></label>
+              <button
+                id="durationBtn"
+                aria-label="Длительность урока"
+                title="Длительность урока"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="14" r="8" />
+                  <path d="M12 14l3-4M10 2h4m-2 0v4m6 2 2-2" /></svg
+                ><span id="durationText">45 мин</span
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="days" id="days" aria-label="Выбор дня"></div>
+          <div class="filter-bar">
+            <div class="schedule-heading">
+              <h3 id="scheduleTitle">Сегодня</h3>
+              <span id="resultCount" aria-live="polite"></span>
+            </div>
+            <div class="schedule-filters" aria-label="Фильтр занятий">
+              <button data-filter="all" aria-pressed="true">Все</button>
+              <button data-filter="remaining" aria-pressed="false">
+                Не завершены
+              </button>
+              <button data-filter="notes" aria-pressed="false">
+                С заметками
+              </button>
+            </div>
+          </div>
+          <div id="schedule"></div>
+        </section>
+      </main>
 
-        <div class="clock-box">
-          <span class="pulse"></span>
-          <time id="liveClock">00:00:00</time>
-          <small>ВРЕМЯ КЫРГЫЗСТАНА</small>
-        </div>
+      <footer>
+        <a
+          href="https://t.me/Toolgool"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Сделано @Toolgool ↗
+        </a>
+        <a
+          class="tl-support-link"
+          href="https://support.toolgool.site/?product=tlschool"
+          >Поддержка</a
+        >
+        <span id="network"></span>
+        <span>TL School · 11 класс</span>
+      </footer>
+    </div>
+
+    <dialog id="durationDialog" aria-labelledby="durationTitle">
+      <div class="dialog-head">
+        <h2 id="durationTitle">Длительность урока</h2>
+        <button class="icon" data-close aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="durations" id="durations">
+        <button data-duration="30">30 мин</button>
+        <button data-duration="35">35 мин</button>
+        <button data-duration="40">40 мин</button>
+        <button data-duration="45">45 мин</button>
+      </div>
+      <p class="hint" id="durationHint"></p>
+      <button id="showBells" class="wide">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8m8 11q-2 2-4 0"
+          /></svg
+        >Все звонки<svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 12h17m-6-6 6 6-6 6" />
+        </svg>
+      </button>
+    </dialog>
+    <dialog id="board" aria-labelledby="boardHeading">
+      <div class="board-head">
+        <h2 id="boardHeading">TL School · Табло</h2>
+        <button class="icon" aria-label="Закрыть табло" data-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div id="boardBody"></div>
+      <div class="board-footer">
+        <span id="boardNext"></span><time id="boardTime"></time>
+      </div>
+    </dialog>
+    <dialog id="noteDialog" aria-labelledby="noteTitle">
+      <div class="dialog-head">
+        <span class="eyebrow">ЛИЧНЫЕ ЗАПИСИ</span>
+        <button class="icon" data-close aria-label="Закрыть">×</button>
       </div>
 
-      <section class="dashboard" aria-label="Сейчас и далее">
-        <article class="hero">
-          <div class="hero-art" aria-hidden="true">
-            <div class="ring-orbit"></div><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-base" cx="60" cy="60" r="50"/><circle id="ringProgress" class="ring-progress" cx="60" cy="60" r="50" pathLength="100"/></svg><div class="ring-readout"><b id="ringPercent">0%</b><small id="ringCaption">прогресс</small></div>
-          </div>
+      <h2 id="noteTitle">Заметка</h2>
+      <p id="noteCaption"></p>
 
-          <div class="badge">
-            <span class="pulse"></span>
-            <span id="status">ТВОЁ РАСПИСАНИЕ</span>
-          </div>
+      <label for="noteText" class="field-label">
+        Домашнее задание или напоминание
+      </label>
 
-          <h2 id="heroTitle">Загружаем день…</h2>
-          <p id="heroSub"></p>
+      <textarea
+        id="noteText"
+        rows="6"
+        maxlength="10000"
+        placeholder="Что нужно не забыть…"
+      ></textarea>
 
-          <div class="timer" id="timer">00:00:00</div>
-          <div class="timer-label" id="timerLabel">до следующего занятия</div>
+      <p class="hint">Чтобы удалить заметку, очисти поле и сохрани.</p>
 
-          <div class="progress-track">
-            <div id="progress"></div>
-          </div>
+      <div class="dialog-actions">
+        <button class="secondary" data-close>Отмена</button>
+        <button class="primary" id="saveNote">Сохранить</button>
+      </div>
+    </dialog>
 
-          <div class="hero-bottom">
-            <span>Текущий этап учебного дня</span>
-            <span id="heroStage">—</span>
-          </div>
-        </article>
+    <dialog id="teacherDialog" aria-labelledby="teacherTitle">
+      <div class="dialog-head">
+        <span class="eyebrow">О ПРЕДМЕТЕ</span>
+        <button class="icon" data-close aria-label="Закрыть">×</button>
+      </div>
 
-        <aside class="overview">
-          <div class="overview-top">
-            <span class="eyebrow">ПЛАН НА СЕГОДНЯ</span>
-            <span class="spark">✳</span>
-          </div>
+      <h2 id="teacherTitle"></h2>
+      <p id="teacherName"></p>
+      <div class="info-line" id="teacherRoom"></div>
+      <div class="info-line" id="teacherPhone"></div>
+      <div class="dialog-actions" id="teacherLinks"></div>
+    </dialog>
 
-          <div class="metrics">
-            <div>
-              <strong id="completed">0 / 0</strong>
-              <span>уроков завершено</span>
-            </div>
-            <div>
-              <strong id="finish">—</strong>
-              <span>конец занятий</span>
-            </div>
-          </div>
+    <dialog id="settingsDialog" aria-label="Настройки">
+      <div class="dialog-head">
+        <span class="eyebrow">ПОД СЕБЯ</span>
+        <button class="icon" data-close aria-label="Закрыть">×</button>
+      </div>
 
-          <div class="daily-summary">
-            <div><span>Прогресс учебного дня</span><b id="dailyPercent">—</b></div>
-            <progress id="dailyProgress" max="1" value="0" aria-label="Доля завершённых уроков"></progress>
-          </div>
-          <div class="next">
-            <span>СЛЕДУЮЩИЙ ШАГ</span>
-            <strong id="nextLesson">—</strong>
-          </div>
+      <h2>Настройки</h2>
 
-          <button class="notes-stat notes-link" id="notesBtn" aria-label="Открыть все заметки">
-            <span>Твои заметки</span>
-            <b id="noteCount">0</b>
-          </button>
+      <label class="setting">
+        <span>
+          <strong>Лёгкий режим</strong>
+          <small>Отключает движение и размытие фона</small>
+        </span>
+        <input id="lowMotion" type="checkbox" />
+      </label>
 
-          <button class="primary wide" id="todayBtn">
-            Открыть сегодняшний день <span>↗</span>
-          </button>
-        </aside>
-      </section>
+      <div class="setting">
+        <span>
+          <strong>Расписание с заметками</strong>
+          <small>Скачать текстовый файл</small>
+        </span>
+        <button class="secondary" id="exportBtn">Скачать</button>
+      </div>
 
-      <section class="day-tools" aria-label="Быстрые действия">
-  <button class="tool-tile" id="nextDayBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m6 6h6m-3-3 3 3-3 3"/></svg></span><span><strong>Следующий учебный день</strong><small id="nextDayLabel">—</small></span><span class="tool-arrow">↗</span></button>
-  <button class="tool-tile" id="bellBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8m7 11h-2"/></svg></span><span><strong>Расписание звонков</strong><small id="bellLabel">—</small></span><span class="tool-arrow">↗</span></button>
-  <button class="tool-tile" id="allNotesBtn"><span class="tool-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h3"/></svg></span><span><strong>Мои задания</strong><small id="taskLabel">—</small></span><span class="tool-arrow">↗</span></button>
-</section>
-<section class="planner" id="planner">
-        <div class="section-heading">
-          <div>
-            <div class="eyebrow">УЧЕБНЫЙ ПЛАН</div>
-            <h2>Расписание</h2>
-          </div>
+      <div class="setting">
+        <span>
+          <strong>Вся неделя на бумаге</strong>
+          <small>Печать или сохранение в PDF</small>
+        </span>
+        <button class="secondary" id="printBtn">Печать</button>
+      </div>
 
-          <div class="segmented">
-            <button class="active" data-view="day" aria-pressed="true">День</button>
-            <button data-view="week" aria-pressed="false">Неделя</button>
-          </div>
-        </div>
+      <p class="hint">
+        Время всегда указано по Кыргызстану. Заметки и настройки хранятся только
+        в этом браузере. После успешного сохранения приложения браузером
+        расписание доступно офлайн. Сохранённые данные могут быть очищены
+        браузером.
+      </p>
+    </dialog>
 
-        <div class="toolbar">
-          <div>
-            <span class="field-label">Длительность урока</span>
+    <dialog id="tasksDialog" aria-labelledby="tasksTitle">
+      <div class="dialog-head">
+        <span class="eyebrow">ЛИЧНЫЙ ПЛАН</span
+        ><button class="icon" data-close aria-label="Закрыть">×</button>
+      </div>
+      <h2 id="tasksTitle">Мои задания</h2>
+      <p>Все заметки по предметам. Отмечай выполненное, не удаляя текст.</p>
+      <div class="task-meter">
+        <span id="taskProgressText"></span
+        ><progress
+          id="taskProgress"
+          max="1"
+          value="0"
+          aria-label="Выполненные задания"
+        ></progress>
+      </div>
+      <div id="taskList"></div>
+    </dialog>
+    <dialog id="bellDialog" aria-labelledby="bellTitle">
+      <div class="dialog-head">
+        <span class="eyebrow">УЧЕБНЫЙ РИТМ</span
+        ><button class="icon" data-close aria-label="Закрыть">×</button>
+      </div>
+      <h2 id="bellTitle">Расписание звонков</h2>
+      <p id="bellCaption"></p>
+      <div id="bellList"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
 
-            <div class="durations" id="durations">
-              <button data-duration="30">30 мин</button>
-              <button data-duration="35">35 мин</button>
-              <button data-duration="40">40 мин</button>
-              <button data-duration="45">45 мин</button>
-            </div>
-          </div>
-
-          <label class="search">
-            <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
-            <input
-              id="search"
-              type="search"
-              placeholder="Предмет, кабинет, заметка…"
-              aria-label="Поиск по выбранному дню или неделе"
-            >
-          </label>
-        </div>
-
-        <p class="hint" id="durationHint"></p>
-        <div class="days" id="days" aria-label="Выбор дня"></div>
-
-        <div class="schedule-heading">
-          <h3 id="scheduleTitle">Сегодня</h3>
-          <span>Нажми на предмет, чтобы узнать больше</span>
-        </div>
-
-        <div class="filter-bar"><div class="schedule-filters" aria-label="Фильтр занятий"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="remaining" aria-pressed="false">Не завершены</button><button data-filter="notes" aria-pressed="false">С заметками</button></div><span id="resultCount" aria-live="polite"></span></div>
-<div id="schedule"></div>
-      </section>
-    </main>
-
-    <footer>
-      <a href="https://t.me/Toolgool" target="_blank" rel="noopener noreferrer">
-        Сделано @Toolgool ↗
-      </a>
-      <a class="tl-support-link" href="https://support.toolgool.site/?product=tlschool">Поддержка</a>
-      <span id="network"></span>
-      <span>TL School / 11</span>
-    </footer>
-  </div>
-
-  <dialog id="noteDialog" aria-labelledby="noteTitle">
-    <div class="dialog-head">
-      <span class="eyebrow">ЛИЧНЫЕ ЗАПИСИ</span>
-      <button class="icon" data-close aria-label="Закрыть">×</button>
-    </div>
-
-    <h2 id="noteTitle">Заметка</h2>
-    <p id="noteCaption"></p>
-
-    <label for="noteText" class="field-label">
-      Домашнее задание или напоминание
-    </label>
-
-    <textarea
-      id="noteText"
-      rows="6"
-      maxlength="10000"
-      placeholder="Что нужно не забыть…"
-    ></textarea>
-
-    <p class="hint">Чтобы удалить заметку, очисти поле и сохрани.</p>
-
-    <div class="dialog-actions">
-      <button class="secondary" data-close>Отмена</button>
-      <button class="primary" id="saveNote">Сохранить</button>
-    </div>
-  </dialog>
-
-  <dialog id="teacherDialog" aria-labelledby="teacherTitle">
-    <div class="dialog-head">
-      <span class="eyebrow">О ПРЕДМЕТЕ</span>
-      <button class="icon" data-close aria-label="Закрыть">×</button>
-    </div>
-
-    <h2 id="teacherTitle"></h2>
-    <p id="teacherName"></p>
-    <div class="info-line" id="teacherRoom"></div>
-    <div class="info-line" id="teacherPhone"></div>
-    <div class="dialog-actions" id="teacherLinks"></div>
-  </dialog>
-
-  <dialog id="settingsDialog" aria-label="Настройки">
-    <div class="dialog-head">
-      <span class="eyebrow">ПОД СЕБЯ</span>
-      <button class="icon" data-close aria-label="Закрыть">×</button>
-    </div>
-
-    <h2>Настройки</h2>
-
-    <label class="setting">
-      <span>
-        <strong>Лёгкий режим</strong>
-        <small>Отключает движение и размытие фона</small>
-      </span>
-      <input id="lowMotion" type="checkbox">
-    </label>
-
-    <div class="setting">
-      <span>
-        <strong>Расписание с заметками</strong>
-        <small>Скачать текстовый файл</small>
-      </span>
-      <button class="secondary" id="exportBtn">Скачать</button>
-    </div>
-
-    <div class="setting">
-      <span>
-        <strong>Вся неделя на бумаге</strong>
-        <small>Печать или сохранение в PDF</small>
-      </span>
-      <button class="secondary" id="printBtn">Печать</button>
-    </div>
-
-    <p class="hint">
-      Время всегда указано по Кыргызстану.
-      Заметки и настройки хранятся только в этом браузере.
-      После успешного сохранения приложения браузером расписание доступно офлайн. Сохранённые данные могут быть очищены браузером.
-    </p>
-  </dialog>
-
-  <dialog id="tasksDialog" aria-labelledby="tasksTitle">
-  <div class="dialog-head"><span class="eyebrow">ЛИЧНЫЙ ПЛАН</span><button class="icon" data-close aria-label="Закрыть">×</button></div>
-  <h2 id="tasksTitle">Мои задания</h2><p>Все заметки по предметам. Отмечай выполненное, не удаляя текст.</p>
-  <div class="task-meter"><span id="taskProgressText"></span><progress id="taskProgress" max="1" value="0" aria-label="Выполненные задания"></progress></div>
-  <div id="taskList"></div>
-</dialog>
-<dialog id="bellDialog" aria-labelledby="bellTitle">
-  <div class="dialog-head"><span class="eyebrow">УЧЕБНЫЙ РИТМ</span><button class="icon" data-close aria-label="Закрыть">×</button></div>
-  <h2 id="bellTitle">Расписание звонков</h2><p id="bellCaption"></p><div id="bellList"></div>
-</dialog>
-<div class="toast" id="toast" role="status"></div>
-
-  <noscript>
-    <p class="noscript">Включи JavaScript в браузере, чтобы увидеть расписание.</p>
-  </noscript>
-</body>
+    <noscript>
+      <p class="noscript">
+        Включи JavaScript в браузере, чтобы увидеть расписание.
+      </p>
+    </noscript>
+  </body>
 </html>
